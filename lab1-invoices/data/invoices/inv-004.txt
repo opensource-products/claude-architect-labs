@@ -1,0 +1,5 @@
+DELTA CLEANING
+Invoice number: DC-515
+PO: PO-999
+Office cleaning, November
+Total: $300.00 USD

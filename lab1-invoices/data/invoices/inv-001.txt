@@ -1,0 +1,5 @@
+ACME OFFICE SUPPLIES
+Invoice number: AC-7781
+Purchase order: PO-100
+40 boxes of printer paper
+TOTAL DUE: $450.00 USD
