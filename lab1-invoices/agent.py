@@ -2,6 +2,7 @@
 
 It follows the same policy, but the policy is written in the prompt, not in code.
 """
+
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -74,13 +75,16 @@ def main():
     results = {}
     # Two batches of four, so later invoices can see earlier payments.
     for i in range(0, len(names), 4):
-        batch = names[i:i + 4]
+        batch = names[i : i + 4]
         with ThreadPoolExecutor(4) as pool:
-            results.update(zip(batch, pool.map(handle, batch)))
+            results.update(zip(batch, pool.map(handle, batch), strict=True))
 
     print(f"Finished. {len(results)} invoices processed.")
-    (HERE / "results_agent.json").write_text(json.dumps(
-        {"results": results, "seconds": round(time.time() - start, 1), **stats}, indent=2))
+    (HERE / "results_agent.json").write_text(
+        json.dumps(
+            {"results": results, "seconds": round(time.time() - start, 1), **stats}, indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

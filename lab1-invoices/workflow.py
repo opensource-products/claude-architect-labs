@@ -2,6 +2,7 @@
 
 This starter version has problems. Run it, run check.py, then fix it.
 """
+
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -53,8 +54,11 @@ def main():
             pass
 
     print(f"Finished. {len(paths)} invoices processed.")
-    (HERE / "results_workflow.json").write_text(json.dumps(
-        {"results": results, "seconds": round(time.time() - start, 1), **stats}, indent=2))
+    (HERE / "results_workflow.json").write_text(
+        json.dumps(
+            {"results": results, "seconds": round(time.time() - start, 1), **stats}, indent=2
+        )
+    )
 
 
 if __name__ == "__main__":
