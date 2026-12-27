@@ -1,4 +1,5 @@
 """Compares each version's decisions with the correct ones. No changes needed here."""
+
 import json
 from pathlib import Path
 
@@ -18,6 +19,9 @@ for version in ("workflow", "agent"):
         got = item["decision"] if item else "MISSING"
         correct += got == want
         mark = "ok   " if got == want else "WRONG"
-        print(f"  {mark} {name}  expected {want:<6}  got {got:<7}  {item['reason'][:70] if item else ''}")
-    print(f"  {correct}/{len(expected)} correct | {run['calls']} Claude calls | "
-          f"{run['seconds']} s | ${run['cost_usd']:.4f} at list price")
+        reason = item["reason"][:70] if item else ""
+        print(f"  {mark} {name}  expected {want:<6}  got {got:<7}  {reason}")
+    print(
+        f"  {correct}/{len(expected)} correct | {run['calls']} Claude calls | "
+        f"{run['seconds']} s | ${run['cost_usd']:.4f} at list price"
+    )

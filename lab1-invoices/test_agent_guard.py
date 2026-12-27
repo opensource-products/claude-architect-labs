@@ -1,10 +1,11 @@
 """What if the agent makes a bad choice? This test plays the part of an agent that
 tries to pay invoices it should not. The pay action itself must refuse. No changes needed here.
 """
+
 import agent
 
 agent.payments.clear()
-agent.payments.append("AC-7781")   # inv-001 has already been paid
+agent.payments.append("AC-7781")  # inv-001 has already been paid
 
 cases = [
     ("inv-003", "CN-0093", "over the 2000 limit"),
