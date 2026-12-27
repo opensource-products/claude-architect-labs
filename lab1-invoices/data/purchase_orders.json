@@ -1,0 +1,8 @@
+{
+  "PO-100": {"vendor": "Acme Office Supplies", "amount": 450.00, "currency": "USD"},
+  "PO-101": {"vendor": "Bolt Werkzeuge GmbH", "amount": 1250.00, "currency": "EUR"},
+  "PO-102": {"vendor": "CloudNine Hosting", "amount": 8400.00, "currency": "USD"},
+  "PO-103": {"vendor": "Evergreen Catering", "amount": 890.00, "currency": "USD"},
+  "PO-104": {"vendor": "FastTrack Logistics", "amount": 5200.00, "currency": "USD"},
+  "PO-105": {"vendor": "Greenleaf Plants", "amount": 220.00, "currency": "USD"}
+}
