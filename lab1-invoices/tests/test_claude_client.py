@@ -36,3 +36,9 @@ def test_ask_claude_raises_when_claude_reports_an_error(monkeypatch):
     fake_run(monkeypatch, json.dumps({"result": "overloaded", "is_error": True}))
     with pytest.raises(RuntimeError, match="overloaded"):
         claude_client.ask_claude("system", "prompt")
+
+
+def test_ask_claude_shows_the_reason_when_a_failed_command_returns_json(monkeypatch):
+    fake_run(monkeypatch, json.dumps({"result": "login expired", "is_error": True}), returncode=1)
+    with pytest.raises(RuntimeError, match="failed: login expired"):
+        claude_client.ask_claude("system", "prompt")

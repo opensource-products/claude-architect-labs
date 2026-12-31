@@ -40,3 +40,28 @@ def test_agent_stops_at_the_turn_limit(monkeypatch):
 
 def test_unknown_action_does_not_finish_the_task():
     assert agent.run_action("delete_everything", "", "inv-001")[1] is None
+
+
+@pytest.mark.parametrize(
+    ("number", "po", "total", "paid"),
+    [
+        ("CN-0093", "PO-102", 8400, []),
+        ("EG-1204", "PO-103", 980, []),
+        ("AC-7781", "PO-100", 450, ["AC-7781"]),
+    ],
+)
+def test_pay_action_refuses_payments_that_break_policy(monkeypatch, number, po, total, paid):
+    fields = {"invoice_number": number, "po_number": po, "total": total, "currency": "USD"}
+    monkeypatch.setattr(agent, "extract", lambda path: fields)
+    agent.payments.extend(paid)
+    message, final = agent.run_action("pay", number, "any")
+    assert final is None
+    assert "refused" in message
+    assert agent.payments == paid
+
+
+def test_pay_action_pays_a_valid_invoice(monkeypatch):
+    fields = {"invoice_number": "AC-7781", "po_number": "PO-100", "total": 450, "currency": "USD"}
+    monkeypatch.setattr(agent, "extract", lambda path: fields)
+    assert agent.run_action("pay", "AC-7781", "inv-001")[1] == "PAY"
+    assert agent.payments == ["AC-7781"]

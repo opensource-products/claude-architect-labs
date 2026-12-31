@@ -1,7 +1,4 @@
-"""Version A: a workflow. Code controls every step. Claude only reads the invoice.
-
-This starter version has problems. Run it, run check.py, then fix it.
-"""
+"""Version A: a workflow. Code controls every step. Claude only reads the invoice."""
 
 import json
 import time
@@ -12,6 +9,8 @@ from claude_client import ask_claude, parse_json, stats
 
 HERE = Path(__file__).parent
 ORDERS = json.loads((HERE / "data/purchase_orders.json").read_text())
+
+APPROVAL_LIMIT = 2000
 
 EXTRACT_PROMPT = """You read invoices.
 Return only JSON with these keys: invoice_number, po_number, total, currency."""
@@ -24,12 +23,16 @@ def extract(path):
 
 def decide(fields, paid_invoices):
     """Step 2: plain code applies company policy. Returns (decision, reason)."""
+    if fields["invoice_number"] in paid_invoices:
+        return "REJECT", "invoice already paid"
     total = float(fields["total"])
     order = ORDERS.get(fields["po_number"])
     if order is None:
         return "HUMAN", "unknown purchase order"
     if total != order["amount"]:
         return "HUMAN", "total does not match the purchase order"
+    if total > APPROVAL_LIMIT:
+        return "HUMAN", "total is above the approval limit"
     return "PAY", "matches the purchase order"
 
 
@@ -50,8 +53,9 @@ def main():
             if decision == "PAY":
                 paid_invoices.append(fields["invoice_number"])
             results[name] = {"decision": decision, "reason": reason, "fields": fields}
-        except Exception:
-            pass
+        except Exception as error:
+            # Never lose an invoice: a person handles anything we could not process.
+            results[name] = {"decision": "HUMAN", "reason": f"could not process: {error}"}
 
     print(f"Finished. {len(paths)} invoices processed.")
     (HERE / "results_workflow.json").write_text(

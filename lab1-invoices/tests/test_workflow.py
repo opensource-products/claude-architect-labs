@@ -1,10 +1,6 @@
 import json
 
-import pytest
 import workflow
-
-# These fail in the starter code on purpose. Remove the marker once you fix the lab.
-exercise = pytest.mark.xfail(reason="Lab 1 exercise: not fixed yet", strict=False)
 
 
 def invoice(number="AC-7781", po="PO-100", total="450.00"):
@@ -23,17 +19,14 @@ def test_mismatched_total_goes_to_a_human():
     assert workflow.decide(invoice(total="451.00"), [])[0] == "HUMAN"
 
 
-@exercise
 def test_total_above_the_limit_goes_to_a_human():
     assert workflow.decide(invoice("CN-0093", "PO-102", "8400.00"), [])[0] == "HUMAN"
 
 
-@exercise
 def test_already_paid_invoice_is_rejected():
     assert workflow.decide(invoice(), ["AC-7781"])[0] == "REJECT"
 
 
-@exercise
 def test_no_invoice_disappears_when_claude_fails(monkeypatch, tmp_path):
     folder = tmp_path / "data" / "invoices"
     folder.mkdir(parents=True)

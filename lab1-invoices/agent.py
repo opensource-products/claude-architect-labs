@@ -1,6 +1,6 @@
 """Version B: an agent. Claude chooses the next action until it finishes.
 
-It follows the same policy, but the policy is written in the prompt, not in code.
+The policy is in the prompt, and code checks it again before any payment.
 """
 
 import json
@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from claude_client import ask_claude, parse_json, stats
+from workflow import decide, extract
 
 HERE = Path(__file__).parent
 ORDERS = json.loads((HERE / "data/purchase_orders.json").read_text())
@@ -42,7 +43,12 @@ def run_action(action, value, name):
     if action == "list_payments":
         return json.dumps(payments), None
     if action == "pay":
-        payments.append(value)
+        # Code has the final say on money, whatever Claude chose.
+        fields = extract(HERE / f"data/invoices/{name}.txt")
+        decision, reason = decide(fields, payments)
+        if decision != "PAY":
+            return f"payment refused: {reason}", None
+        payments.append(fields["invoice_number"])
         return "paid", "PAY"
     if action == "send_to_human":
         return "sent", "HUMAN"

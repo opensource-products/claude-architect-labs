@@ -3,6 +3,9 @@
 Time: about 2 hours. No API key needed; it uses your Claude Code account and its usage limits.
 Everything is simulated. No real payments are made.
 
+> **Status: solved.** The code here includes the fixes. To do the exercise yourself, start from
+> the original version in commit `0b28073`.
+
 ## Business problem
 
 Finance receives supplier invoices. Company policy:
