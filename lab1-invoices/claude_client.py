@@ -2,11 +2,18 @@
 
 import json
 import subprocess
+import sys
 import tempfile
 import threading
 
 _lock = threading.Lock()
 stats = {"calls": 0, "cost_usd": 0.0}
+
+
+def fail(message):
+    """Show the reason on screen, even if the caller hides the error."""
+    print(f"CLAUDE ERROR: {message[:500]}", file=sys.stderr)
+    raise RuntimeError(f"Claude call failed: {message[:500]}")
 
 
 def ask_claude(system, prompt, model="haiku"):
@@ -30,11 +37,12 @@ def ask_claude(system, prompt, model="haiku"):
     done = subprocess.run(
         cmd, input=prompt, capture_output=True, text=True, timeout=90, cwd=tempfile.gettempdir()
     )
-    if done.returncode != 0:
-        raise RuntimeError(f"Claude call failed: {(done.stderr or done.stdout)[:300]}")
-    reply = json.loads(done.stdout)
-    if reply.get("is_error"):
-        raise RuntimeError(f"Claude call failed: {reply.get('result')}")
+    try:
+        reply = json.loads(done.stdout)
+    except ValueError:
+        fail(done.stderr or done.stdout or "no output")
+    if done.returncode != 0 or reply.get("is_error"):
+        fail(reply.get("result") or done.stderr)
     with _lock:
         stats["calls"] += 1
         stats["cost_usd"] += reply.get("total_cost_usd", 0)
